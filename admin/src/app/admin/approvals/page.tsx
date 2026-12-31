@@ -76,7 +76,7 @@ export default function AdminApprovalsPage() {
                     <p className="text-xs text-slate-400 mt-1">Submitted by {q.creator?.name}</p>
                   </div>
                   <Link
-                    href={`/admin/questions/${q.id}`}
+                    href={`/admin/questions/view?id=${q.id}`}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold hover:bg-slate-50"
                   >
                     <Eye className="h-4 w-4" /> Full Preview

@@ -1,36 +1,43 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { useParams, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { apiRequest } from '@/lib/api-client';
 import { Question } from '@/types/api';
 import { DashboardShell } from '@/components/ui/DashboardShell';
-import { LoadingState, ErrorState } from '@/components/ui/StateViews';
+import { ErrorState, LoadingState } from '@/components/ui/StateViews';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { QuestionForm } from '@/components/questions/QuestionForm';
 import { VisualQuestionEditor } from '@/components/editor/VisualQuestionEditor';
 import { InteractivePreviewPlayer } from '@/components/editor/InteractivePreviewPlayer';
 
-export default function AdminQuestionDetailPage() {
-  const params = useParams<{ id: string }>();
+export function QuestionDetailView({ role }: { role: 'admin' | 'teacher' }) {
   const searchParams = useSearchParams();
+  const questionId = searchParams.get('id');
   const [question, setQuestion] = useState<Question | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [lang, setLang] = useState<'en' | 'hi'>('en');
-  const [tab, setTab] = useState<'preview' | 'edit'>(searchParams.get('mode') === 'edit' ? 'edit' : 'preview');
+  const [tab, setTab] = useState<'preview' | 'edit'>(
+    searchParams.get('mode') === 'edit' ? 'edit' : 'preview'
+  );
 
   const load = useCallback(async () => {
+    if (!questionId) {
+      setError('No question ID provided.');
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
-      const res = await apiRequest<Question>(`/questions/${params.id}`);
+      const res = await apiRequest<Question>(`/questions/${questionId}`);
       setQuestion(res.data);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Failed to load question');
     } finally {
       setLoading(false);
     }
-  }, [params.id]);
+  }, [questionId]);
 
   useEffect(() => {
     load();
@@ -38,22 +45,30 @@ export default function AdminQuestionDetailPage() {
 
   return (
     <DashboardShell
-      role="admin"
-      title={`Question #${params.id}`}
-      subtitle="Preview, edit, and inspect version history"
+      role={role}
+      title={questionId ? `Question #${questionId}` : 'Question Detail'}
+      subtitle={
+        role === 'admin'
+          ? 'Preview, edit, and inspect version history'
+          : 'Preview, edit draft, or view admin feedback'
+      }
       actions={
         <div className="flex gap-2">
           <button
             type="button"
             onClick={() => setTab('preview')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold ${tab === 'preview' ? 'bg-indigo-600 text-white' : 'border border-slate-300'}`}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold ${
+              tab === 'preview' ? 'bg-indigo-600 text-white' : 'border border-slate-300'
+            }`}
           >
             Preview
           </button>
           <button
             type="button"
             onClick={() => setTab('edit')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold ${tab === 'edit' ? 'bg-indigo-600 text-white' : 'border border-slate-300'}`}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold ${
+              tab === 'edit' ? 'bg-indigo-600 text-white' : 'border border-slate-300'
+            }`}
           >
             Edit
           </button>
@@ -86,8 +101,22 @@ export default function AdminQuestionDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-5">
             <div className="flex justify-center gap-2 mb-3">
-              <button onClick={() => setLang('en')} className={`px-3 py-1 rounded-lg text-xs font-semibold ${lang === 'en' ? 'bg-indigo-600 text-white' : 'bg-white border'}`}>English</button>
-              <button onClick={() => setLang('hi')} className={`px-3 py-1 rounded-lg text-xs font-semibold ${lang === 'hi' ? 'bg-indigo-600 text-white' : 'bg-white border'}`}>हिन्दी</button>
+              <button
+                onClick={() => setLang('en')}
+                className={`px-3 py-1 rounded-lg text-xs font-semibold ${
+                  lang === 'en' ? 'bg-indigo-600 text-white' : 'bg-white border'
+                }`}
+              >
+                English
+              </button>
+              <button
+                onClick={() => setLang('hi')}
+                className={`px-3 py-1 rounded-lg text-xs font-semibold ${
+                  lang === 'hi' ? 'bg-indigo-600 text-white' : 'bg-white border'
+                }`}
+              >
+                हिन्दी
+              </button>
             </div>
             <InteractivePreviewPlayer
               language={lang}
@@ -107,7 +136,8 @@ export default function AdminQuestionDetailPage() {
                 <span className="text-xs text-slate-500">Version v{question.current_version}</span>
               </div>
               <p className="text-sm text-slate-700">
-                <strong>Class:</strong> {question.school_class?.name_en} • <strong>Subject:</strong> {question.subject?.name_en}
+                <strong>Class:</strong> {question.school_class?.name_en} • <strong>Subject:</strong>{' '}
+                {question.subject?.name_en}
               </p>
               <p className="text-sm text-slate-700">
                 <strong>Type:</strong> {question.question_type} • <strong>Difficulty:</strong> {question.difficulty}

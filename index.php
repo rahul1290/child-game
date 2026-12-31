@@ -1,13 +1,14 @@
 <?php
 /**
  * Root entry point for subfolder Apache hosting (prevents 403 Forbidden directory listing).
- * If Flutter web build exists at mobile/build/web/index.html, provides direct launch alongside API links.
+ * Links to the zero-Node static Admin/Teacher Panel, Laravel APIs, and Flutter web app.
  */
 $basePath = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
 if ($basePath === '.') {
     $basePath = '';
 }
 $hasFlutterWeb = file_exists(__DIR__ . '/mobile/build/web/index.html');
+$hasPanel = file_exists(__DIR__ . '/panel/admin/login/index.html');
 $hasVendor = file_exists(__DIR__ . '/backend/vendor/autoload.php');
 $hasEnv = file_exists(__DIR__ . '/backend/.env');
 ?>
@@ -27,6 +28,7 @@ $hasEnv = file_exists(__DIR__ . '/backend/.env');
     a.btn { display: block; text-decoration: none; font-weight: 800; padding: 14px 18px; border-radius: 18px; transition: opacity .15s; }
     a.btn:hover { opacity: 0.92; }
     .primary { background: #15803D; color: #FFFFFF; }
+    .indigo { background: #4F46E5; color: #FFFFFF; }
     .secondary { background: #E0F2FE; color: #0369A1; }
     .status { margin-top: 22px; text-align: left; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 16px; padding: 14px 16px; font-size: 13px; }
     .ok { color: #15803D; font-weight: 700; }
@@ -40,6 +42,10 @@ $hasEnv = file_exists(__DIR__ . '/backend/.env');
     <p>Monorepo server is online (<code><?= htmlspecialchars($basePath ?: '/', ENT_QUOTES, 'UTF-8') ?></code>).</p>
 
     <div class="actions">
+      <?php if ($hasPanel): ?>
+        <a class="btn indigo" href="<?= htmlspecialchars($basePath, ENT_QUOTES, 'UTF-8') ?>/panel/admin/login/">Open Admin Panel</a>
+        <a class="btn secondary" href="<?= htmlspecialchars($basePath, ENT_QUOTES, 'UTF-8') ?>/panel/teacher/login/">Open Teacher Studio</a>
+      <?php endif; ?>
       <?php if ($hasFlutterWeb): ?>
         <a class="btn primary" href="<?= htmlspecialchars($basePath, ENT_QUOTES, 'UTF-8') ?>/mobile/build/web/">Open Student Toddler App</a>
       <?php endif; ?>
@@ -48,14 +54,14 @@ $hasEnv = file_exists(__DIR__ . '/backend/.env');
     </div>
 
     <div class="status">
-      <div>Backend dependencies (<code>backend/vendor</code>):
+      <div>Admin &amp; Teacher Static Panel (<code>panel/</code>):
+        <span class="<?= $hasPanel ? 'ok' : 'warn' ?>"><?= $hasPanel ? 'Ready (Zero Node.js needed)' : 'Not built' ?></span>
+      </div>
+      <div style="margin-top:6px;">Backend dependencies (<code>backend/vendor</code>):
         <span class="<?= $hasVendor ? 'ok' : 'warn' ?>"><?= $hasVendor ? 'Installed' : 'Run composer install in backend/' ?></span>
       </div>
       <div style="margin-top:6px;">Backend config (<code>backend/.env</code>):
         <span class="<?= $hasEnv ? 'ok' : 'warn' ?>"><?= $hasEnv ? 'Configured' : 'Copy backend/.env.example to backend/.env' ?></span>
-      </div>
-      <div style="margin-top:6px;">Flutter web bundle (<code>mobile/build/web</code>):
-        <span class="<?= $hasFlutterWeb ? 'ok' : 'warn' ?>"><?= $hasFlutterWeb ? 'Available' : 'Run flutter build web --base-href=/child-game/mobile/build/web/' ?></span>
       </div>
     </div>
   </div>

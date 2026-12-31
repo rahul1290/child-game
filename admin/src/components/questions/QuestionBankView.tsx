@@ -302,14 +302,14 @@ export function QuestionBankView({
                       <td className="px-4 py-3 text-right">
                         <div className="inline-flex items-center gap-1.5">
                           <Link
-                            href={`${basePath}/questions/${q.id}`}
+                            href={`${basePath}/questions/view?id=${q.id}`}
                             className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600"
                             title="Preview / Edit"
                           >
                             <Eye className="h-3.5 w-3.5" />
                           </Link>
                           <Link
-                            href={`${basePath}/questions/${q.id}?mode=edit`}
+                            href={`${basePath}/questions/view?id=${q.id}&mode=edit`}
                             className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600"
                             title="Edit"
                           >

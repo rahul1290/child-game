@@ -8,7 +8,7 @@ export default function TeacherCreateQuestionPage() {
   const router = useRouter();
   return (
     <DashboardShell role="teacher" title="Create Question" subtitle="Author a bilingual standard curriculum question">
-      <QuestionForm onSaved={(q) => router.push(`/teacher/questions/${q.id}`)} />
+      <QuestionForm onSaved={(q) => router.push(`/teacher/questions/view?id=${q.id}`)} />
     </DashboardShell>
   );
 }

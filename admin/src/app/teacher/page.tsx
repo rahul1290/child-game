@@ -94,7 +94,7 @@ export default function TeacherDashboardPage() {
                   return (
                     <Link
                       key={q.id}
-                      href={`/teacher/questions/${q.id}?mode=edit`}
+                      href={`/teacher/questions/view?id=${q.id}&mode=edit`}
                       className="block rounded-xl border border-slate-200 p-3 hover:border-indigo-400 transition"
                     >
                       <div className="flex items-center justify-between">
