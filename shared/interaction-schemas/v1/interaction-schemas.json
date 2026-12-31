@@ -1,0 +1,87 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Kids Learning Platform Interactive Question Schemas (v1)",
+  "schema_version": 1,
+  "renderer_version": 1,
+  "interaction_types": {
+    "object_counting": {
+      "required": ["schema_version", "interaction_type", "renderer_version", "objects", "answer"],
+      "properties": {
+        "schema_version": { "type": "integer", "const": 1 },
+        "interaction_type": { "const": "object_counting" },
+        "renderer_version": { "type": "integer", "minimum": 1 },
+        "canvas": { "type": "object" },
+        "objects": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "asset_key", "position"],
+            "properties": {
+              "id": { "type": "string" },
+              "asset_key": { "type": "string" },
+              "label_en": { "type": "string" },
+              "label_hi": { "type": "string" },
+              "position": { "type": "object", "required": ["x", "y"] },
+              "size": { "type": "object" },
+              "interactive": { "type": "boolean" }
+            }
+          }
+        },
+        "answer": {
+          "type": "object",
+          "required": ["type", "correct_value"],
+          "properties": {
+            "type": { "const": "number" },
+            "correct_value": { "type": "number" }
+          }
+        }
+      }
+    },
+    "drag_drop": {
+      "required": ["schema_version", "interaction_type", "renderer_version", "draggables", "drop_zones", "answer"],
+      "properties": {
+        "draggables": { "type": "array", "minItems": 1 },
+        "drop_zones": { "type": "array", "minItems": 1 },
+        "answer": { "type": "object", "required": ["mappings"] }
+      }
+    },
+    "sequence_puzzle": {
+      "required": ["schema_version", "interaction_type", "renderer_version", "items", "answer"],
+      "properties": {
+        "items": { "type": "array", "minItems": 2 },
+        "answer": { "type": "object", "required": ["correct_order"] }
+      }
+    },
+    "interactive_matching": {
+      "required": ["schema_version", "interaction_type", "renderer_version", "left_items", "right_items", "answer"],
+      "properties": {
+        "left_items": { "type": "array", "minItems": 2 },
+        "right_items": { "type": "array", "minItems": 2 },
+        "answer": { "type": "object", "required": ["pairs"] }
+      }
+    },
+    "object_exploration": {
+      "required": ["schema_version", "interaction_type", "renderer_version", "hotspots", "answer"],
+      "properties": {
+        "hotspots": { "type": "array", "minItems": 1 },
+        "answer": { "type": "object", "required": ["target_ids"] }
+      }
+    },
+    "math_blocks": {
+      "required": ["schema_version", "interaction_type", "renderer_version", "expression", "answer"],
+      "properties": {
+        "expression": { "type": "object", "required": ["left", "operator", "right"] },
+        "answer": { "type": "object", "required": ["correct_value"] }
+      }
+    },
+    "character_quiz": {
+      "required": ["schema_version", "interaction_type", "renderer_version", "choices", "answer"],
+      "properties": {
+        "character_slug": { "type": "string" },
+        "choices": { "type": "array", "minItems": 2 },
+        "answer": { "type": "object", "required": ["correct_choice_id"] }
+      }
+    }
+  }
+}

@@ -1,0 +1,203 @@
+openapi: 3.0.3
+info:
+  title: Kids Learning Platform API
+  version: 1.0.0
+  description: >
+    REST API for the bilingual (Hindi & English) Kids Learning & Interactive Gaming Platform (Classes 1-8).
+    Supports Admin/Teacher web dashboards and offline-first Flutter mobile synchronization.
+servers:
+  - url: http://127.0.0.1:8000/api/v1
+    description: Local Development Server
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: SanctumToken
+paths:
+  /health:
+    get:
+      summary: Health check
+      security: []
+      responses:
+        '200': { description: API healthy }
+  /auth/login:
+    post:
+      summary: Login with email/username and password
+      security: []
+      responses:
+        '200': { description: Token and user profile }
+        '422': { description: Validation error }
+  /auth/register-parent:
+    post:
+      summary: Register a parent account with child-privacy consent
+      security: []
+      responses:
+        '201': { description: Parent account created }
+  /auth/logout:
+    post:
+      summary: Revoke current Sanctum token
+      responses:
+        '200': { description: Logged out }
+  /auth/me:
+    get:
+      summary: Get authenticated user and linked profiles
+      responses:
+        '200': { description: User profile }
+  /auth/student-profiles:
+    post:
+      summary: Create parent-managed child profile (no child PII)
+      responses:
+        '201': { description: Student profile created }
+  /auth/student-profiles/{id}/token:
+    post:
+      summary: Issue student session token for selected child profile
+      responses:
+        '200': { description: Student token issued }
+  /classes:
+    get:
+      summary: List active Classes 1-8
+      security: []
+      responses:
+        '200': { description: Classes list }
+  /subjects:
+    get:
+      summary: List active bilingual subjects
+      security: []
+      responses:
+        '200': { description: Subjects list }
+  /topics:
+    get:
+      summary: List topics filtered by class_id and subject_id
+      security: []
+      responses:
+        '200': { description: Topics list }
+  /questions:
+    get:
+      summary: List questions with filters, search, sorting, and pagination
+      responses:
+        '200': { description: Paginated questions }
+    post:
+      summary: Create a bilingual standard or interactive question
+      responses:
+        '201': { description: Question created }
+  /questions/{id}:
+    get:
+      summary: Get full question details with translations and review history
+      responses:
+        '200': { description: Question details }
+    put:
+      summary: Update question (spawns new draft version if already published)
+      responses:
+        '200': { description: Question updated }
+    delete:
+      summary: Soft delete question
+      responses:
+        '200': { description: Question deleted }
+  /questions/{id}/submit:
+    post:
+      summary: Teacher submits draft/rejected/revision-requested question for admin approval
+      responses:
+        '200': { description: Question submitted }
+  /questions/{id}/preview:
+    post:
+      summary: Generate Flutter-compatible preview payload and optional answer test evaluation
+      responses:
+        '200': { description: Preview payload }
+  /reviews/pending:
+    get:
+      summary: Admin lists pending questions awaiting review
+      responses:
+        '200': { description: Pending queue }
+  /questions/{id}/approve:
+    post:
+      summary: Admin approves pending question
+      responses:
+        '200': { description: Question approved }
+  /questions/{id}/reject:
+    post:
+      summary: Admin rejects pending question with feedback
+      responses:
+        '200': { description: Question rejected }
+  /questions/{id}/request-changes:
+    post:
+      summary: Admin requests changes on pending question
+      responses:
+        '200': { description: Changes requested }
+  /interaction-types:
+    get:
+      summary: List supported interaction types, JSON schemas, templates, and editor components
+      responses:
+        '200': { description: Interaction types }
+  /interaction-templates:
+    get:
+      summary: List reusable interaction templates
+      responses:
+        '200': { description: Interaction templates }
+  /questions/{id}/interaction:
+    post:
+      summary: Attach validated interaction config to question
+      responses:
+        '201': { description: Interaction attached }
+    put:
+      summary: Update primary interaction config on question
+      responses:
+        '200': { description: Interaction updated }
+  /characters:
+    get:
+      summary: List active animated characters (e.g. Milo)
+      security: []
+      responses:
+        '200': { description: Characters list }
+    post:
+      summary: Admin creates a character
+      responses:
+        '201': { description: Character created }
+  /characters/{id}/animations:
+    get:
+      summary: List animations for a character
+      security: []
+      responses:
+        '200': { description: Character animations }
+    post:
+      summary: Admin uploads Lottie/Rive animation for a character state
+      responses:
+        '201': { description: Animation uploaded }
+  /admin/releases/publish:
+    post:
+      summary: Admin publishes approved questions and tombstones into an immutable AppRelease
+      responses:
+        '201': { description: Release published }
+  /mobile/bootstrap:
+    get:
+      summary: Fetch initial classes, subjects, topics, games, Milo character, and latest release info
+      security: []
+      responses:
+        '200': { description: Bootstrap payload }
+  /mobile/sync:
+    get:
+      summary: Fetch incremental question pack, assets, and deleted tombstones since version
+      responses:
+        '200': { description: Sync package }
+  /mobile/sync/acknowledge:
+    post:
+      summary: Acknowledge downloaded release version
+      responses:
+        '200': { description: Sync acknowledged }
+  /mobile/online-questions:
+    get:
+      summary: Fetch online student questions with answer keys stripped
+      responses:
+        '200': { description: Sanitized questions }
+  /mobile/sessions:
+    post:
+      summary: Start or sync an online/offline game session
+      responses:
+        '201': { description: Game session created }
+  /mobile/sessions/{id}/answers:
+    post:
+      summary: Submit answers, evaluate correctness, update student progress and rewards
+      responses:
+        '200': { description: Answers evaluated }
