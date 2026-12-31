@@ -1,3 +1,4 @@
+import '../core/json_parsers.dart';
 import '../domain/models/app_models.dart';
 
 /// Modular game engine selector allowing additional games to be added cleanly
@@ -12,7 +13,7 @@ class GameEngine {
       (game.configJson['supported_question_types'] as List?) ??
           ['mcq', 'true_false', 'fill_blank', 'matching', 'interactive'],
     );
-    final maxCount = (game.configJson['questions_per_round'] as num?)?.toInt() ?? 5;
+    final maxCount = parseJsonNullableInt(game.configJson['questions_per_round']) ?? 5;
 
     final filtered = availableQuestions.where((q) {
       if (subjectId != null && q.subjectId != subjectId) return false;

@@ -20,6 +20,10 @@ class StudentProfile extends Model
     ];
 
     protected $casts = [
+        'id' => 'integer',
+        'user_id' => 'integer',
+        'parent_profile_id' => 'integer',
+        'class_id' => 'integer',
         'stars_total' => 'integer',
         'xp_total' => 'integer',
         'streak_days' => 'integer',

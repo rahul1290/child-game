@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/json_parsers.dart';
 import '../core/localization.dart';
 import '../domain/models/app_models.dart';
 import 'question_renderer.dart';
@@ -32,7 +33,7 @@ class _ObjectCountingRendererState extends State<ObjectCountingRenderer> {
     final objects = ((cfg['objects'] as List?) ?? [])
         .map((e) => Map<String, dynamic>.from(e as Map))
         .toList();
-    final correctValue = ((cfg['answer'] as Map?)?['correct_value'] as num?)?.toInt() ?? objects.length;
+    final correctValue = parseJsonNullableInt((cfg['answer'] as Map?)?['correct_value']) ?? objects.length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

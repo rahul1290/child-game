@@ -1,7 +1,8 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'voice_service_stub.dart'
-    if (dart.library.js_interop) 'voice_service_web.dart';
+    if (dart.library.js_interop) 'voice_service_web.dart'
+    if (dart.library.io) 'voice_service_io.dart';
 
 enum MiloSfx {
   tap,

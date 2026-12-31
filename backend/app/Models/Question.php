@@ -45,6 +45,11 @@ class Question extends Model
     ];
 
     protected $casts = [
+        'id' => 'integer',
+        'class_id' => 'integer',
+        'subject_id' => 'integer',
+        'topic_id' => 'integer',
+        'created_by' => 'integer',
         'current_version' => 'integer',
         'published_version_id' => 'integer',
         'canonical_answer' => 'array',

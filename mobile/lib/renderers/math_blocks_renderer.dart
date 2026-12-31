@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/json_parsers.dart';
 import '../core/localization.dart';
 import '../domain/models/app_models.dart';
 import 'question_renderer.dart';
@@ -30,10 +31,10 @@ class _MathBlocksRendererState extends State<MathBlocksRenderer> {
     final strings = AppStrings(widget.languageCode);
     final cfg = widget.question.interactionConfig ?? {};
     final expr = Map<String, dynamic>.from((cfg['expression'] as Map?) ?? {});
-    final left = (expr['left'] as num?)?.toInt() ?? 0;
-    final right = (expr['right'] as num?)?.toInt() ?? 0;
+    final left = parseJsonInt(expr['left']);
+    final right = parseJsonInt(expr['right']);
     final op = (expr['operator'] as String?) ?? '+';
-    final correctValue = ((cfg['answer'] as Map?)?['correct_value'] as num?)?.toInt() ?? (left + right);
+    final correctValue = parseJsonNullableInt((cfg['answer'] as Map?)?['correct_value']) ?? (left + right);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

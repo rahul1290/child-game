@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import '../../../core/json_parsers.dart';
 
 class LearningWorldModel {
   final int id;
@@ -28,7 +29,7 @@ class LearningWorldModel {
 
   factory LearningWorldModel.fromJson(Map<String, dynamic> json) {
     return LearningWorldModel(
-      id: (json['id'] as num).toInt(),
+      id: parseJsonInt(json['id']),
       slug: (json['slug'] as String?) ?? 'color-world',
       nameEn: (json['name_en'] as String?) ?? 'Learning World',
       nameHi: (json['name_hi'] as String?) ?? 'सीखने की दुनिया',
@@ -36,8 +37,8 @@ class LearningWorldModel {
       descriptionHi: (json['description_hi'] as String?) ?? '',
       iconKey: (json['icon_key'] as String?) ?? 'sparkles',
       colorHex: (json['color_hex'] as String?) ?? '#38BDF8',
-      sortOrder: (json['sort_order'] as num?)?.toInt() ?? 0,
-      publishedCount: (json['published_activities_count'] as num?)?.toInt() ?? 0,
+      sortOrder: parseJsonInt(json['sort_order'], 0),
+      publishedCount: parseJsonInt(json['published_activities_count'], 0),
     );
   }
 
@@ -133,17 +134,17 @@ class ToddlerActivityModel {
     }
 
     return ToddlerActivityModel(
-      id: (json['id'] as num).toInt(),
+      id: parseJsonInt(json['id']),
       uuid: (json['uuid'] as String?) ?? 'act-${json['id']}',
-      learningWorldId: (json['learning_world_id'] as num?)?.toInt() ?? 1,
+      learningWorldId: parseJsonInt(json['learning_world_id'], 1),
       learningWorldSlug: (json['learning_world_slug'] as String?) ?? 'color-world',
-      activityTypeId: (json['activity_type_id'] as num?)?.toInt() ?? 1,
+      activityTypeId: parseJsonInt(json['activity_type_id'], 1),
       activityType: (json['activity_type'] as String?) ?? 'object_counting',
       ageGroup: (json['age_group'] as String?) ?? '2-3',
       difficulty: (json['difficulty'] as String?) ?? 'easy',
-      starsReward: (json['stars_reward'] as num?)?.toInt() ?? 2,
+      starsReward: parseJsonInt(json['stars_reward'], 2),
       stickerKey: json['sticker_key'] as String?,
-      versionNumber: (json['version_number'] as num?)?.toInt() ?? 1,
+      versionNumber: parseJsonInt(json['version_number'], 1),
       translations: parseMap(json['translations']),
       configJson: parseMap(json['config_json']),
       miloSettings: parseMap(json['milo_settings']),

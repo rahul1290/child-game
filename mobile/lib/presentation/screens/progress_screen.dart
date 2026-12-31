@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/json_parsers.dart';
 import '../../core/localization.dart';
 import '../../features/games/presentation/widgets/character_widget.dart';
 import '../state/app_state.dart';
@@ -92,10 +93,10 @@ class ProgressScreen extends ConsumerWidget {
                               ),
                             ),
                           ...rows.map((r) {
-                            final subjectId = (r['subject_id'] as num).toInt();
+                            final subjectId = parseJsonInt(r['subject_id']);
                             final subject = session.subjects.where((s) => s.id == subjectId).firstOrNull;
-                            final attempted = (r['questions_attempted'] as num).toInt();
-                            final correct = (r['questions_correct'] as num).toInt();
+                            final attempted = parseJsonInt(r['questions_attempted']);
+                            final correct = parseJsonInt(r['questions_correct']);
                             final pct = attempted > 0 ? (correct / attempted) : 0.0;
 
                             return Container(

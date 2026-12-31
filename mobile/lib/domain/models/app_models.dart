@@ -1,3 +1,5 @@
+import '../../core/json_parsers.dart';
+
 class SchoolClassModel {
   final int id;
   final int gradeNumber;
@@ -17,11 +19,11 @@ class SchoolClassModel {
 
   factory SchoolClassModel.fromJson(Map<String, dynamic> json) {
     return SchoolClassModel(
-      id: (json['id'] as num).toInt(),
-      gradeNumber: (json['grade_number'] as num).toInt(),
-      code: json['code'] as String,
-      nameEn: json['name_en'] as String,
-      nameHi: json['name_hi'] as String,
+      id: parseJsonInt(json['id']),
+      gradeNumber: parseJsonInt(json['grade_number'], 1),
+      code: json['code']?.toString() ?? '',
+      nameEn: json['name_en']?.toString() ?? '',
+      nameHi: json['name_hi']?.toString() ?? '',
     );
   }
 
@@ -55,10 +57,10 @@ class SubjectModel {
 
   factory SubjectModel.fromJson(Map<String, dynamic> json) {
     return SubjectModel(
-      id: (json['id'] as num).toInt(),
-      code: json['code'] as String,
-      nameEn: json['name_en'] as String,
-      nameHi: json['name_hi'] as String,
+      id: parseJsonInt(json['id']),
+      code: json['code']?.toString() ?? '',
+      nameEn: json['name_en']?.toString() ?? '',
+      nameHi: json['name_hi']?.toString() ?? '',
       colorHex: (json['color_hex'] as String?) ?? '#4F46E5',
       iconKey: (json['icon_key'] as String?) ?? 'book',
     );
@@ -100,13 +102,13 @@ class GameConfigModel {
 
   factory GameConfigModel.fromJson(Map<String, dynamic> json) {
     return GameConfigModel(
-      id: (json['id'] as num).toInt(),
-      slug: json['slug'] as String,
-      nameEn: json['name_en'] as String,
-      nameHi: json['name_hi'] as String,
+      id: parseJsonInt(json['id']),
+      slug: json['slug']?.toString() ?? '',
+      nameEn: json['name_en']?.toString() ?? '',
+      nameHi: json['name_hi']?.toString() ?? '',
       descriptionEn: (json['description_en'] as String?) ?? '',
       descriptionHi: (json['description_hi'] as String?) ?? '',
-      gameEngineType: json['game_engine_type'] as String,
+      gameEngineType: json['game_engine_type']?.toString() ?? '',
       configJson: Map<String, dynamic>.from((json['config_json'] as Map?) ?? {}),
     );
   }
@@ -177,17 +179,17 @@ class QuestionModel {
 
   factory QuestionModel.fromJson(Map<String, dynamic> json) {
     return QuestionModel(
-      id: (json['id'] as num).toInt(),
+      id: parseJsonInt(json['id']),
       uuid: (json['uuid'] as String?) ?? '',
-      classId: (json['class_id'] as num).toInt(),
-      subjectId: (json['subject_id'] as num).toInt(),
-      topicId: (json['topic_id'] as num?)?.toInt(),
-      questionType: json['question_type'] as String,
+      classId: parseJsonInt(json['class_id'], 1),
+      subjectId: parseJsonInt(json['subject_id'], 1),
+      topicId: parseJsonNullableInt(json['topic_id']),
+      questionType: json['question_type']?.toString() ?? 'mcq',
       difficulty: (json['difficulty'] as String?) ?? 'easy',
-      points: (json['points'] as num?)?.toInt() ?? 10,
-      isInteractive: (json['is_interactive'] as bool?) ?? false,
-      versionNumber: (json['version_number'] as num?)?.toInt() ?? 1,
-      questionVersionId: (json['question_version_id'] as num?)?.toInt(),
+      points: parseJsonInt(json['points'], 10),
+      isInteractive: parseJsonBool(json['is_interactive'], false),
+      versionNumber: parseJsonInt(json['version_number'], 1),
+      questionVersionId: parseJsonNullableInt(json['question_version_id']),
       canonicalAnswer: json['canonical_answer'] is Map
           ? Map<String, dynamic>.from(json['canonical_answer'] as Map)
           : null,
@@ -232,13 +234,13 @@ class StudentProfileModel {
 
   factory StudentProfileModel.fromJson(Map<String, dynamic> json) {
     return StudentProfileModel(
-      id: (json['id'] as num).toInt(),
-      displayName: json['display_name'] as String,
-      classId: (json['class_id'] as num).toInt(),
+      id: parseJsonInt(json['id'], 1),
+      displayName: json['display_name']?.toString() ?? 'Explorer',
+      classId: parseJsonInt(json['class_id'], 1),
       preferredLanguage: (json['preferred_language'] as String?) ?? 'en',
       avatarKey: (json['avatar_key'] as String?) ?? 'milo_explorer',
-      starsTotal: (json['stars_total'] as num?)?.toInt() ?? 0,
-      xpTotal: (json['xp_total'] as num?)?.toInt() ?? 0,
+      starsTotal: parseJsonInt(json['stars_total'], 0),
+      xpTotal: parseJsonInt(json['xp_total'], 0),
     );
   }
 }

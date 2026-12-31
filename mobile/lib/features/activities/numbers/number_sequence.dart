@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/json_parsers.dart';
 import '../../../core/voice_service.dart';
 import '../engine/activity_renderer.dart';
 import '../models/toddler_activity_models.dart';
@@ -36,8 +37,8 @@ class _NumberSequenceAndDragActivityState extends State<NumberSequenceAndDragAct
     final isHi = widget.languageCode == 'hi';
     if (widget.activity.activityType == 'count_and_drag') {
       final emoji = (widget.activity.configJson['object_emoji'] as String?) ?? '🍌';
-      final total = (widget.activity.configJson['total_available'] as num?)?.toInt() ?? 6;
-      final target = (widget.activity.configJson['target_count'] as num?)?.toInt() ?? 4;
+      final total = parseJsonNullableInt(widget.activity.configJson['total_available']) ?? 6;
+      final target = parseJsonNullableInt(widget.activity.configJson['target_count']) ?? 4;
       final basketLabel = isHi
           ? (widget.activity.configJson['basket_label_hi'] ?? 'टोकरी')
           : (widget.activity.configJson['basket_label_en'] ?? 'Basket');
@@ -109,9 +110,9 @@ class _NumberSequenceAndDragActivityState extends State<NumberSequenceAndDragAct
         .map((e) => e.toString())
         .toList();
     final options = ((widget.activity.configJson['options'] as List?) ?? [2, 3, 5])
-        .map((e) => (e as num).toInt())
+        .map((e) => parseJsonInt(e))
         .toList();
-    final correctVal = (widget.activity.answerJson['correct_value'] as num?)?.toInt() ?? 3;
+    final correctVal = parseJsonNullableInt(widget.activity.answerJson['correct_value']) ?? 3;
 
     return ActivityCanvas(
       child: Column(

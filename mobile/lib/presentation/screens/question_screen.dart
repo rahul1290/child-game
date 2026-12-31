@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../character/milo_controller.dart';
+import '../../core/json_parsers.dart';
 import '../../core/localization.dart';
 import '../../core/voice_service.dart';
 import '../../domain/models/app_models.dart';
@@ -120,6 +121,7 @@ class _QuestionScreenState extends ConsumerState<QuestionScreen> {
       } catch (_) {}
 
       if (mounted) {
+        ref.read(miloControllerProvider.notifier).onIncorrectAnswer();
         setState(() {
           _loading = false;
           _loadError = e.toString();
@@ -173,8 +175,8 @@ class _QuestionScreenState extends ConsumerState<QuestionScreen> {
         'submitted_answer': localResult.submittedAnswer,
       });
       final data = evalRes['data'] as Map<String, dynamic>;
-      isCorrect = data['is_correct'] == true;
-      pointsAwarded = (data['points_awarded'] as num?)?.toInt() ?? (isCorrect ? q.points : 0);
+      isCorrect = parseJsonBool(data['is_correct'], false);
+      pointsAwarded = parseJsonNullableInt(data['points_awarded']) ?? (isCorrect ? q.points : 0);
       final expMap = data['explanation'] as Map<String, dynamic>?;
       explanation = (expMap?[session.languageCode] as String?) ??
           (expMap?['en'] as String?) ??

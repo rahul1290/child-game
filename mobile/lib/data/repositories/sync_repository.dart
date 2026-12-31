@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../../core/json_parsers.dart';
 import '../../core/voice_service.dart';
 import '../../domain/models/app_models.dart';
 import '../../features/activities/models/toddler_activity_models.dart';
@@ -130,7 +131,7 @@ class SyncRepository {
           .map((e) => ToddlerActivityModel.fromJson(Map<String, dynamic>.from(e as Map)))
           .toList();
       final deleted = ((data['deleted_activity_ids'] as List?) ?? [])
-          .map((e) => (e as num).toInt())
+          .map((e) => parseJsonInt(e))
           .toList();
       await localDb.saveOfflineToddlerPack(
         worlds: worlds,
@@ -159,7 +160,7 @@ class SyncRepository {
           '/mobile/sync?since_version=$sinceVersion&class_id=$classId&language=$languageCode&device_identifier=$deviceIdentifier',
         );
         final data = res['data'] as Map<String, dynamic>;
-        final latestVersion = (data['latest_version'] as num?)?.toInt() ?? sinceVersion;
+        final latestVersion = parseJsonNullableInt(data['latest_version']) ?? sinceVersion;
         final manifestChecksum = data['manifest_checksum'] as String?;
 
         onProgress?.call(0.55, 'Applying questions & assets...');
@@ -167,7 +168,7 @@ class SyncRepository {
             .map((e) => Map<String, dynamic>.from(e as Map))
             .toList();
         final deletedIds = ((data['deleted_question_ids'] as List?) ?? [])
-            .map((e) => (e as num).toInt())
+            .map((e) => parseJsonInt(e))
             .toList();
         final assets = ((data['assets'] as List?) ?? [])
             .map((e) => Map<String, dynamic>.from(e as Map))

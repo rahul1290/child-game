@@ -597,5 +597,46 @@ void main() {
 
       await db.close();
     });
+
+    test('parses stringified numeric and boolean JSON fields from shared hosting PHP', () {
+      final q = QuestionModel.fromJson({
+        'id': '51',
+        'uuid': 'u-51',
+        'class_id': '1',
+        'subject_id': '2',
+        'topic_id': '3',
+        'question_type': 'interactive',
+        'difficulty': 'easy',
+        'points': '20',
+        'is_interactive': '1',
+        'version_number': '1',
+        'translations': {
+          'en': {'question_text': 'Count the apples!'},
+        },
+        'options': [],
+        'matches': [],
+        'blanks': [],
+      });
+      expect(q.id, 51);
+      expect(q.classId, 1);
+      expect(q.subjectId, 2);
+      expect(q.topicId, 3);
+      expect(q.points, 20);
+      expect(q.isInteractive, isTrue);
+
+      final act = ToddlerActivityModel.fromJson({
+        'id': '12',
+        'learning_world_id': '1',
+        'activity_type_id': '2',
+        'stars_reward': '3',
+        'version_number': '1',
+        'translations': {},
+        'config_json': {'min_regions_to_complete': '4'},
+        'answer_json': {},
+      });
+      expect(act.id, 12);
+      expect(act.learningWorldId, 1);
+      expect(act.starsReward, 3);
+    });
   });
 }

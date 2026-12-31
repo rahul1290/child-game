@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
+import '../../core/json_parsers.dart';
 import '../../domain/models/app_models.dart';
 import '../../features/activities/models/toddler_activity_models.dart';
 
@@ -214,12 +215,12 @@ class LocalDatabase {
   Future<int> getLastSyncedVersion() async {
     if (kIsWeb) {
       final store = await _readWebStore();
-      return ((store['sync_state'] as Map?)?['last_release_version'] as num?)?.toInt() ?? 0;
+      return parseJsonInt((store['sync_state'] as Map?)?['last_release_version'], 0);
     }
     final db = await database;
     final rows = await db.query('sync_state', where: 'id = 1');
     if (rows.isEmpty) return 0;
-    return (rows.first['last_release_version'] as num?)?.toInt() ?? 0;
+    return parseJsonInt(rows.first['last_release_version'], 0);
   }
 
   Future<void> saveBootstrapCatalog({
@@ -315,16 +316,16 @@ class LocalDatabase {
         await txn.insert(
           'questions',
           {
-            'id': (q['id'] as num).toInt(),
+            'id': parseJsonInt(q['id']),
             'uuid': (q['uuid'] as String?) ?? '',
-            'class_id': (q['class_id'] as num).toInt(),
-            'subject_id': (q['subject_id'] as num).toInt(),
-            'topic_id': (q['topic_id'] as num?)?.toInt(),
-            'question_type': q['question_type'] as String,
+            'class_id': parseJsonInt(q['class_id'], 1),
+            'subject_id': parseJsonInt(q['subject_id'], 1),
+            'topic_id': parseJsonNullableInt(q['topic_id']),
+            'question_type': q['question_type']?.toString() ?? 'mcq',
             'difficulty': (q['difficulty'] as String?) ?? 'easy',
-            'points': (q['points'] as num?)?.toInt() ?? 10,
-            'is_interactive': (q['is_interactive'] == true) ? 1 : 0,
-            'version_number': (q['version_number'] as num?)?.toInt() ?? 1,
+            'points': parseJsonInt(q['points'], 10),
+            'is_interactive': parseJsonBool(q['is_interactive']) ? 1 : 0,
+            'version_number': parseJsonInt(q['version_number'], 1),
             'payload_checksum': q['payload_checksum'] as String?,
             'snapshot_json': jsonEncode(q),
           },
@@ -336,9 +337,9 @@ class LocalDatabase {
         final key = asset['asset_key'] as String;
         final existing = await txn.query('asset_manifest', where: 'asset_key = ?', whereArgs: [key]);
         final existingVersion = existing.isNotEmpty
-            ? ((existing.first['asset_version'] as num?)?.toInt() ?? 0)
+            ? parseJsonInt(existing.first['asset_version'], 0)
             : 0;
-        final incomingVersion = (asset['asset_version'] as num?)?.toInt() ?? 1;
+        final incomingVersion = parseJsonInt(asset['asset_version'], 1);
 
         if (existing.isEmpty || incomingVersion > existingVersion) {
           await txn.insert(
@@ -406,7 +407,7 @@ class LocalDatabase {
     final rows = await db.query('games', orderBy: 'id ASC');
     return rows.map((r) {
       return GameConfigModel(
-        id: (r['id'] as num).toInt(),
+        id: parseJsonInt(r['id']),
         slug: r['slug'] as String,
         nameEn: r['name_en'] as String,
         nameHi: r['name_hi'] as String,
@@ -489,9 +490,9 @@ class LocalDatabase {
         final prev = Map<String, dynamic>.from((prog['$subjectId'] as Map?) ?? {});
         prog['$subjectId'] = {
           'subject_id': subjectId,
-          'questions_attempted': ((prev['questions_attempted'] as num?)?.toInt() ?? 0) + totalQuestions,
-          'questions_correct': ((prev['questions_correct'] as num?)?.toInt() ?? 0) + correctCount,
-          'total_stars': ((prev['total_stars'] as num?)?.toInt() ?? 0) + starsEarned,
+          'questions_attempted': parseJsonInt(prev['questions_attempted'], 0) + totalQuestions,
+          'questions_correct': parseJsonInt(prev['questions_correct'], 0) + correctCount,
+          'total_stars': parseJsonInt(prev['total_stars'], 0) + starsEarned,
         };
         store['progress'] = prog;
       }
@@ -540,13 +541,13 @@ class LocalDatabase {
           whereArgs: [subjectId],
         );
         final prevAttempted = existing.isNotEmpty
-            ? ((existing.first['questions_attempted'] as num).toInt())
+            ? parseJsonInt(existing.first['questions_attempted'], 0)
             : 0;
         final prevCorrect = existing.isNotEmpty
-            ? ((existing.first['questions_correct'] as num).toInt())
+            ? parseJsonInt(existing.first['questions_correct'], 0)
             : 0;
         final prevStars = existing.isNotEmpty
-            ? ((existing.first['total_stars'] as num).toInt())
+            ? parseJsonInt(existing.first['total_stars'], 0)
             : 0;
 
         await txn.insert(
@@ -806,8 +807,8 @@ class LocalDatabase {
       final prev = Map<String, dynamic>.from((prog['${activity.id}'] as Map?) ?? {});
       prog['${activity.id}'] = {
         'activity_id': activity.id,
-        'completions_count': ((prev['completions_count'] as num?)?.toInt() ?? 0) + 1,
-        'stars_earned': ((prev['stars_earned'] as num?)?.toInt() ?? 0) + starsEarned,
+        'completions_count': parseJsonInt(prev['completions_count'], 0) + 1,
+        'stars_earned': parseJsonInt(prev['stars_earned'], 0) + starsEarned,
         'last_played_at': DateTime.now().toIso8601String(),
       };
       store['toddler_progress'] = prog;
@@ -830,8 +831,8 @@ class LocalDatabase {
     final db = await database;
     await db.transaction((txn) async {
       final existing = await txn.query('toddler_progress_local', where: 'activity_id = ?', whereArgs: [activity.id]);
-      final prevCount = existing.isNotEmpty ? ((existing.first['completions_count'] as num).toInt()) : 0;
-      final prevStars = existing.isNotEmpty ? ((existing.first['stars_earned'] as num).toInt()) : 0;
+      final prevCount = existing.isNotEmpty ? parseJsonInt(existing.first['completions_count'], 0) : 0;
+      final prevStars = existing.isNotEmpty ? parseJsonInt(existing.first['stars_earned'], 0) : 0;
       await txn.insert(
         'toddler_progress_local',
         {

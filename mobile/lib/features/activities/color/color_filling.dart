@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../../../core/json_parsers.dart';
 import '../../../core/voice_service.dart';
 import '../engine/activity_renderer.dart';
 import '../models/toddler_activity_models.dart';
@@ -66,7 +67,7 @@ class _ColorFillingActivityState extends State<ColorFillingActivity> {
       (widget.activity.configJson['template_key'] as String?) ?? 'butterfly';
 
   int get _minRegions =>
-      (widget.activity.configJson['min_regions_to_complete'] as num?)?.toInt() ?? 4;
+      parseJsonNullableInt(widget.activity.configJson['min_regions_to_complete']) ?? 4;
 
   Path _starPath(Offset c, double outerR, double innerR) {
     final p = Path();

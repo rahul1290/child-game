@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/json_parsers.dart';
 import '../../../core/voice_service.dart';
 import '../engine/activity_renderer.dart';
 import '../models/toddler_activity_models.dart';
@@ -30,9 +31,9 @@ class _ToddlerObjectCountingActivityState extends State<ToddlerObjectCountingAct
   @override
   Widget build(BuildContext context) {
     final emoji = (widget.activity.configJson['object_emoji'] as String?) ?? '🍎';
-    final targetCount = (widget.activity.configJson['target_count'] as num?)?.toInt() ?? 5;
+    final targetCount = parseJsonNullableInt(widget.activity.configJson['target_count']) ?? 5;
     final choices = ((widget.activity.configJson['choices'] as List?) ?? [3, targetCount, targetCount + 2])
-        .map((e) => (e as num).toInt())
+        .map((e) => parseJsonInt(e))
         .toList();
     final isHi = widget.languageCode == 'hi';
 
